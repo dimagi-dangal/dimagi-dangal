@@ -1,0 +1,145 @@
+  });
+}
+
+function loginPlayer(){
+  const input=document.getElementById('playerNameInput');const name=input.value.trim();
+  if(!name){input.style.borderColor='var(--danger)';input.classList.add('shake');setTimeout(()=>{input.style.borderColor='var(--primary)';input.classList.remove('shake')},500);showToast('⚠️ पहले अपना नाम लिखो!');return}
+  state.player={name:name,avatar:state.selectedAvatar,totalPlayed:0,bestScore:0,totalCoins:0,joinedDate:new Date().toLocaleDateString('hi-IN'),scores:[]};
+  savePlayer();updateHomeScreen();showScreen('home');showToast(`🎉 स्वागत है, ${name}!`);
+}
+
+function logoutPlayer(){
+  if(!confirm('क्या सच में लॉग आउट करना है? स्कोर सेव रहेगा।'))return;
+  showScreen('login');document.getElementById('playerNameInput').value='';showToast('👋 फिर मिलेंगे!');
+}
+
+function updateHomeScreen(){
+  if(!state.player)return;
+  document.getElementById('homeAvatar').textContent=state.player.avatar;
+  document.getElementById('homeName').textContent=state.player.name;
+  document.getElementById('welcomeMsg').textContent=`नमस्ते ${state.player.name}! 🎯 खेलो और जीतो!`;
+  document.getElementById('totalPlayed').textContent=state.player.totalPlayed;
+  document.getElementById('bestScore').textContent=state.player.bestScore;
+  document.getElementById('totalCoins').textContent=state.player.totalCoins;
+}
+
+function showProfile(){
+  if(!state.player)return;
+  document.getElementById('profileAvatar').textContent=state.player.avatar;
+  document.getElementById('profileName').textContent=state.player.name;
+  document.getElementById('profileJoined').textContent='शामिल हुए: '+state.player.joinedDate;
+  document.getElementById('profilePlayed').textContent=state.player.totalPlayed;
+  document.getElementById('profileBest').textContent=state.player.bestScore;
+  document.getElementById('profileCoins').textContent=state.player.totalCoins;
+  showScreen('profile');
+}
+
+function changeAvatar(){const n=prompt('अवतार चुनो (emoji paste करो):',state.player.avatar);if(n&&n.trim()){state.player.avatar=n.trim();savePlayer();showProfile();showToast('😎 अवतार बदल गया!')}}
+function changeName(){const n=prompt('नया नाम लिखो:',state.player.name);if(n&&n.trim()){state.player.name=n.trim();savePlayer();showProfile();showToast('✏️ नाम बदल गया!')}}
+
+function showLeaderboard(){
+  const list=document.getElementById('leaderboardList');list.innerHTML='';
+  const scores=state.player.scores||[];
+  if(scores.length===0){list.innerHTML='<div style="text-align:center;padding:30px;color:var(--text-dim);"><div style="font-size:48px;margin-bottom:10px;">🏆</div><p>अभी कोई स्कोर नहीं है!</p><p style="font-size:12px;margin-top:5px;">खेलो और यहाँ अपना नाम देखो</p></div>'}
+  else{const top=[...scores].sort((a,b)=>b.score-a.score).slice(0,10);const rc=['gold','silver','bronze'];
+    top.forEach((entry,i)=>{const row=document.createElement('div');row.className='lb-row';row.innerHTML=`<span class="lb-rank ${rc[i]||''}">${i<3?['🥇','🥈','🥉'][i]:(i+1)}</span><span class="lb-avatar">${state.player.avatar}</span><span class="lb-name">${entry.category}</span><span class="lb-score">${entry.score} अंक</span>`;list.appendChild(row)})}
+  showScreen('leaderboard');
+}
+
+function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));const screen=document.getElementById(name);screen.classList.add('active');screen.classList.add('fade-in');state.currentScreen=name}
+function startGame(){showScreen('categories');renderCategories()}
+
+const CATEGORY_META={"सामान्य ज्ञान":{icon:"🧠",desc:"जनरल नॉलेज के सवाल"},"बॉलीवुड":{icon:"🎬",desc:"फिल्मों की दुनिया"},"क्रिकेट":{icon:"🏏",desc:"क्रिकेट के सवाल"},"विज्ञान":{icon:"🔬",desc:"साइंस के सवाल"},"मज़ेदार सवाल":{icon:"😂",desc:"मज़ेदार और ट्रिकी सवाल"}};
+
+function renderCategories(){
+  const grid=document.getElementById('categoryGrid');grid.innerHTML='';
+  Object.keys(QUESTIONS).forEach(cat=>{const meta=CATEGORY_META[cat]||{icon:"📝",desc:""};const count=QUESTIONS[cat].length;
+    const card=document.createElement('div');card.className='category-card';card.onclick=()=>selectCategory(cat);
+    card.innerHTML=`<div class="cat-icon">${meta.icon}</div><div class="cat-info"><h3>${cat}</h3><p>${meta.desc}</p></div><span class="cat-count">${count} सवाल</span>`;
+    grid.appendChild(card)});
+}
+
+function selectCategory(cat){state.category=cat;state.questions=shuffleArray([...QUESTIONS[cat]]);state.currentQ=0;state.score=0;state.correct=0;state.wrong=0;state.skipped=0;state.lifelines={fifty:false,skip:false,timer:false};showScreen('quiz');renderQuestion()}
+
+function renderQuestion(){
+  state.answered=false;const q=state.questions[state.currentQ];const total=state.questions.length;
+  document.getElementById('quizCategory').textContent=(CATEGORY_META[state.category]?.icon||'')+' '+state.category;
+  document.getElementById('quizScore').innerHTML=`⭐ <span>${state.score}</span>`;
+  document.getElementById('progressBar').style.width=((state.currentQ)/total)*100+'%';
+  document.getElementById('questionCounter').textContent=`सवाल ${state.currentQ+1} / ${total}`;
+  const qCard=document.getElementById('questionText');qCard.textContent=q.q;qCard.parentElement.classList.add('pop');setTimeout(()=>qCard.parentElement.classList.remove('pop'),300);
+  const container=document.getElementById('optionsContainer');container.innerHTML='';const letters=['अ','ब','स','द'];
+  q.options.forEach((opt,i)=>{const btn=document.createElement('button');btn.className='option-btn';btn.innerHTML=`<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;btn.onclick=()=>selectAnswer(i);container.appendChild(btn)});
+  document.getElementById('lifelineFifty').classList.toggle('used',state.lifelines.fifty);
+  document.getElementById('lifelineSkip').classList.toggle('used',state.lifelines.skip);
+  document.getElementById('lifelineTimer').classList.toggle('used',state.lifelines.timer);
+  startTimer();
+}
+
+function selectAnswer(index){
+  if(state.answered)return;state.answered=true;clearInterval(state.timerInterval);
+  const q=state.questions[state.currentQ];const options=document.querySelectorAll('.option-btn');
+  options.forEach(btn=>btn.classList.add('disabled'));options[q.answer].classList.add('correct');
+  if(index===q.answer){state.correct++;const tb=Math.floor(state.timeLeft);state.score+=10+tb;showToast(`✅ सही जवाब! +${10+tb} अंक`);vibrate(50)}
+  else{state.wrong++;options[index].classList.add('wrong');options[index].classList.add('shake');showToast('❌ ग़लत जवाब!');vibrate([50,50,50])}
+  setTimeout(()=>{state.currentQ++;if(state.currentQ<state.questions.length){renderQuestion()}else{endGame()}},1500);
+}
+
+function startTimer(){
+  state.timeLeft=15;clearInterval(state.timerInterval);
+  const fill=document.getElementById('timerFill');fill.style.width='100%';fill.classList.remove('warning');
+  state.timerInterval=setInterval(()=>{state.timeLeft-=0.1;const pct=(state.timeLeft/15)*100;fill.style.width=Math.max(0,pct)+'%';
+    if(state.timeLeft<=5)fill.classList.add('warning');
+    if(state.timeLeft<=0){clearInterval(state.timerInterval);if(!state.answered){state.answered=true;state.wrong++;
+      const options=document.querySelectorAll('.option-btn');options.forEach(btn=>btn.classList.add('disabled'));
+      const q=state.questions[state.currentQ];options[q.answer].classList.add('correct');
+      showToast('⏰ समय समाप्त!');vibrate([50,50,50]);
+      setTimeout(()=>{state.currentQ++;if(state.currentQ<state.questions.length){renderQuestion()}else{endGame()}},1500)}}},100);
+}
+
+function useFiftyFifty(){
+  if(state.lifelines.fifty||state.answered)return;state.lifelines.fifty=true;document.getElementById('lifelineFifty').classList.add('used');
+  const q=state.questions[state.currentQ];const options=document.querySelectorAll('.option-btn');
+  let hidden=0;const indices=shuffleArray([0,1,2,3]);
+  for(const i of indices){if(i!==q.answer&&hidden<2){options[i].classList.add('disabled');options[i].style.opacity='0.2';hidden++}}
+  showToast('🎯 50-50 इस्तेमाल हुआ!');vibrate(30);
+}
+
+function useSkip(){
+  if(state.lifelines.skip||state.answered)return;state.lifelines.skip=true;state.skipped++;state.answered=true;clearInterval(state.timerInterval);
+  document.getElementById('lifelineSkip').classList.add('used');showToast('⏭️ सवाल स्किप हुआ!');
+  setTimeout(()=>{state.currentQ++;if(state.currentQ<state.questions.length){renderQuestion()}else{endGame()}},800);
+}
+
+function useExtraTime(){
+  if(state.lifelines.timer||state.answered)return;state.lifelines.timer=true;document.getElementById('lifelineTimer').classList.add('used');
+  state.timeLeft+=10;showToast('⏱️ +10 सेकंड मिले!');vibrate(30);
+}
+
+function endGame(){
+  clearInterval(state.timerInterval);
+  state.player.totalPlayed++;if(state.score>state.player.bestScore)state.player.bestScore=state.score;
+  const coinsEarned=Math.floor(state.score/5);state.player.totalCoins+=coinsEarned;
+  if(!state.player.scores)state.player.scores=[];
+  state.player.scores.push({category:state.category,score:state.score,correct:state.correct,total:state.questions.length,date:new Date().toLocaleDateString('hi-IN')});
+  if(state.player.scores.length>50)state.player.scores=state.player.scores.slice(-50);
+  savePlayer();
+  const pct=(state.correct/state.questions.length)*100;let icon,title;
+  if(pct>=80){icon='🏆';title='शानदार!'}else if(pct>=60){icon='🌟';title='बहुत अच्छा!'}else if(pct>=40){icon='👍';title='अच्छा प्रयास!'}else{icon='💪';title='कोशिश जारी रखो!'}
+  document.getElementById('resultIcon').textContent=icon;document.getElementById('resultTitle').textContent=title;
+  document.getElementById('resultScore').textContent=state.score+' अंक';
+  document.getElementById('resultDetail').textContent=`${state.correct}/${state.questions.length} सही जवाब | +${coinsEarned} सिक्के`;
+  document.getElementById('statCorrect').textContent=state.correct;document.getElementById('statWrong').textContent=state.wrong;document.getElementById('statCoins').textContent=coinsEarned;
+  showScreen('result');if(pct>=60)spawnConfetti();
+}
+
+function playAgain(){updateHomeScreen();selectCategory(state.category)}
+function goHome(){updateHomeScreen();showScreen('home')}
+
+function shuffleArray(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
+function vibrate(p){if(navigator.vibrate)navigator.vibrate(p)}
+function showToast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t)}t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000)}
+function spawnConfetti(){const c=document.createElement('div');c.className='confetti-container';document.body.appendChild(c);const colors=['#FFD23F','#FF6B35','#6C3CE1','#22C55E','#EF4444','#00D4FF'];for(let i=0;i<50;i++){const p=document.createElement('div');p.className='confetti';p.style.left=Math.random()*100+'%';p.style.animationDelay=Math.random()*2+'s';p.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];p.style.borderRadius=Math.random()>0.5?'50%':'2px';p.style.width=(Math.random()*8+5)+'px';p.style.height=(Math.random()*8+5)+'px';c.appendChild(p)}setTimeout(()=>c.remove(),4000)}
+</script>
+</body>
+</html>

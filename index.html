@@ -1,6 +1,322 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0F0A1E">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>दिमाग़ी दंगल - DimagiDangal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--primary:#6C3CE1;--primary-dark:#5028C6;--secondary:#FF6B35;--accent:#FFD23F;--success:#22C55E;--danger:#EF4444;--bg:#0F0A1E;--bg2:#1A1232;--card:#231A3E;--text:#FFFFFF;--text-dim:#A89EC7}
+body{font-family:'Poppins',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;user-select:none;-webkit-user-select:none}
+.screen{display:none;min-height:100vh;padding:20px;max-width:480px;margin:0 auto}
+.screen.active{display:flex;flex-direction:column}
+#home{align-items:center;justify-content:center;text-align:center;gap:30px}
+.logo-container{position:relative}
+.logo-icon{font-size:80px;animation:bounce 2s ease-in-out infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.app-title{font-size:36px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.2}
+.app-subtitle{color:var(--text-dim);font-size:14px;margin-top:5px}
+.home-stats{display:flex;gap:20px;justify-content:center}
+.stat-box{background:var(--card);border-radius:16px;padding:15px 20px;text-align:center;min-width:90px}
+.stat-number{font-size:24px;font-weight:800;color:var(--accent)}
+.stat-label{font-size:11px;color:var(--text-dim);margin-top:2px}
+.btn-play{background:linear-gradient(135deg,var(--primary),var(--secondary));border:none;color:white;font-size:20px;font-weight:700;padding:18px 60px;border-radius:50px;cursor:pointer;font-family:'Poppins',sans-serif;box-shadow:0 8px 30px rgba(108,60,225,0.4);transition:transform 0.2s,box-shadow 0.2s;letter-spacing:1px}
+.btn-play:active{transform:scale(0.95);box-shadow:0 4px 15px rgba(108,60,225,0.3)}
+.btn-secondary{background:var(--card);border:2px solid var(--primary);color:var(--text);font-size:14px;font-weight:600;padding:12px 30px;border-radius:50px;cursor:pointer;font-family:'Poppins',sans-serif;transition:transform 0.2s}
+.btn-secondary:active{transform:scale(0.95)}
+#categories{gap:20px;padding-top:30px}
+.screen-header{text-align:center}
+.screen-header h2{font-size:24px;font-weight:800}
+.screen-header p{color:var(--text-dim);font-size:13px;margin-top:5px}
+.category-grid{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.category-card{background:var(--card);border:2px solid transparent;border-radius:16px;padding:18px 20px;display:flex;align-items:center;gap:15px;cursor:pointer;transition:all 0.2s}
+.category-card:active{transform:scale(0.97);border-color:var(--primary)}
+.cat-icon{font-size:36px;min-width:50px;text-align:center}
+.cat-info h3{font-size:16px;font-weight:700}
+.cat-info p{font-size:12px;color:var(--text-dim);margin-top:2px}
+.cat-count{margin-left:auto;background:var(--primary);color:white;font-size:12px;font-weight:600;padding:4px 10px;border-radius:20px}
+.back-btn{background:none;border:2px solid var(--text-dim);color:var(--text-dim);font-size:14px;font-weight:600;padding:12px 30px;border-radius:50px;cursor:pointer;font-family:'Poppins',sans-serif;margin-top:10px;align-self:center}
+#login{align-items:center;justify-content:center;text-align:center;gap:25px}
+.login-box{display:flex;flex-direction:column;align-items:center;gap:15px;width:100%;max-width:320px}
+.login-label{font-size:16px;font-weight:600;color:var(--text)}
+.name-input{width:100%;background:var(--card);border:2px solid var(--primary);border-radius:16px;padding:16px 20px;color:var(--text);font-size:18px;font-weight:600;font-family:'Poppins',sans-serif;text-align:center;outline:none;transition:border-color 0.2s}
+.name-input::placeholder{color:var(--text-dim);font-size:14px;font-weight:400}
+.name-input:focus{border-color:var(--secondary);box-shadow:0 0 20px rgba(108,60,225,0.3)}
+.login-hint{font-size:12px;color:var(--text-dim)}
+.avatar-pick{display:flex;flex-direction:column;align-items:center;gap:10px}
+.avatar-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.avatar-option{width:48px;height:48px;font-size:28px;background:var(--card);border:2px solid transparent;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s}
+.avatar-option:active{transform:scale(0.9)}
+.avatar-option.selected{border-color:var(--accent);background:rgba(255,210,63,0.15);box-shadow:0 0 15px rgba(255,210,63,0.3)}
+.home-top-bar{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:10px}
+.player-info{display:flex;align-items:center;gap:8px;background:var(--card);padding:8px 14px;border-radius:50px;cursor:pointer}
+.player-avatar{font-size:22px}
+.player-name{font-size:14px;font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logout-btn{background:none;border:1.5px solid var(--danger);color:var(--danger);font-size:12px;font-weight:600;padding:8px 14px;border-radius:50px;cursor:pointer;font-family:'Poppins',sans-serif}
+.logout-btn:active{transform:scale(0.95);background:rgba(239,68,68,0.1)}
+#profile{align-items:center;text-align:center;gap:10px;padding-top:40px}
+.profile-actions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:260px;margin-top:20px}
+.profile-actions .btn-secondary{width:100%;text-align:center}
+.logout-full{border-color:var(--danger)!important;color:var(--danger)!important}
+#leaderboard{gap:15px;padding-top:30px}
+.leaderboard-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.lb-row{display:flex;align-items:center;background:var(--card);border-radius:14px;padding:14px 16px;gap:12px}
+.lb-row.me{border:2px solid var(--primary)}
+.lb-rank{font-size:18px;font-weight:800;min-width:32px;text-align:center}
+.lb-rank.gold{color:#FFD700}.lb-rank.silver{color:#C0C0C0}.lb-rank.bronze{color:#CD7F32}
+.lb-avatar{font-size:24px}
+.lb-name{font-size:14px;font-weight:600;flex:1}
+.lb-score{font-size:14px;font-weight:700;color:var(--accent)}
+#quiz{gap:15px;padding-top:20px}
+.quiz-header{display:flex;justify-content:space-between;align-items:center}
+.quiz-category{font-size:13px;color:var(--text-dim);font-weight:500}
+.quiz-score{background:var(--card);padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600}
+.quiz-score span{color:var(--accent)}
+.progress-container{background:var(--card);border-radius:10px;height:8px;overflow:hidden}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));border-radius:10px;transition:width 0.5s ease}
+.timer-bar{background:var(--card);border-radius:10px;height:6px;overflow:hidden}
+.timer-fill{height:100%;background:linear-gradient(90deg,var(--success),var(--accent));border-radius:10px;transition:width 0.1s linear}
+.timer-fill.warning{background:linear-gradient(90deg,var(--danger),var(--secondary))}
+.question-counter{text-align:center;font-size:13px;color:var(--text-dim)}
+.question-card{background:var(--card);border-radius:20px;padding:25px 20px;text-align:center;min-height:120px;display:flex;align-items:center;justify-content:center}
+.question-card h3{font-size:18px;font-weight:600;line-height:1.5}
+.options-container{display:flex;flex-direction:column;gap:10px}
+.option-btn{background:var(--bg2);border:2px solid var(--card);border-radius:14px;padding:16px 18px;color:var(--text);font-size:15px;font-weight:500;cursor:pointer;font-family:'Poppins',sans-serif;text-align:left;display:flex;align-items:center;gap:12px;transition:all 0.2s}
+.option-btn:active{transform:scale(0.98)}
+.option-btn .option-letter{background:var(--card);min-width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--text-dim)}
+.option-btn.correct{border-color:var(--success);background:rgba(34,197,94,0.15)}
+.option-btn.correct .option-letter{background:var(--success);color:white}
+.option-btn.wrong{border-color:var(--danger);background:rgba(239,68,68,0.15)}
+.option-btn.wrong .option-letter{background:var(--danger);color:white}
+.option-btn.disabled{pointer-events:none;opacity:0.5}
+.lifeline-container{display:flex;justify-content:center;gap:15px;margin-top:5px}
+.lifeline-btn{background:var(--card);border:2px solid var(--primary);color:var(--text);width:55px;height:55px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-family:'Poppins',sans-serif;transition:all 0.2s}
+.lifeline-btn span{font-size:20px}
+.lifeline-btn small{font-size:8px;color:var(--text-dim);margin-top:1px}
+.lifeline-btn:active{transform:scale(0.9)}.lifeline-btn.used{opacity:0.3;pointer-events:none;border-color:var(--text-dim)}
+#result{align-items:center;justify-content:center;text-align:center;gap:25px}
+.result-icon{font-size:80px;animation:bounce 2s ease-in-out infinite}
+.result-title{font-size:28px;font-weight:800}
+.result-score{font-size:48px;font-weight:900;background:linear-gradient(135deg,var(--accent),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.result-detail{color:var(--text-dim);font-size:14px}
+.result-stats{display:flex;gap:15px}
+.result-stat{background:var(--card);border-radius:16px;padding:15px 20px;text-align:center;min-width:95px}
+.result-stat .num{font-size:22px;font-weight:800}
+.result-stat .num.green{color:var(--success)}.result-stat .num.red{color:var(--danger)}.result-stat .num.yellow{color:var(--accent)}
+.result-stat .label{font-size:11px;color:var(--text-dim);margin-top:3px}
+.result-buttons{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px}
+.fade-in{animation:fadeIn 0.4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.shake{animation:shake 0.4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pop{animation:pop 0.3s ease}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.05)}100%{transform:scale(1)}}
+.confetti-container{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:100;overflow:hidden}
+.confetti{position:absolute;width:10px;height:10px;top:-10px;animation:confettiFall 3s ease-in forwards}
+@keyframes confettiFall{to{top:110%;transform:rotate(720deg)}}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--card);border:2px solid var(--primary);color:var(--text);padding:12px 24px;border-radius:50px;font-family:'Poppins',sans-serif;font-size:14px;font-weight:600;z-index:200;transition:transform 0.3s ease;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+  </style>
+</head>
+<body>
+
+  <!-- ===== LOGIN SCREEN ===== -->
+  <div id="login" class="screen active">
+    <div class="logo-container">
+      <div class="logo-icon">🧠</div>
+    </div>
+    <div>
+      <h1 class="app-title">दिमाग़ी दंगल</h1>
+      <p class="app-subtitle">क्विज़ खेलो, दिमाग़ लगाओ! 🎯</p>
+    </div>
+    <div class="login-box">
+      <p class="login-label">अपना नाम लिखो 👇</p>
+      <input type="text" id="playerNameInput" class="name-input" placeholder="जैसे: राहुल, प्रिया..." maxlength="20" autocomplete="off"/>
+      <button class="btn-play" id="loginBtn" onclick="loginPlayer()">🚀 शुरू करो!</button>
+      <p class="login-hint">बस नाम लिखो — कोई पासवर्ड नहीं!</p>
+    </div>
+    <div class="avatar-pick" id="avatarPick">
+      <p class="login-label" style="font-size:13px;">अपना अवतार चुनो</p>
+      <div class="avatar-grid" id="avatarGrid"></div>
+    </div>
+  </div>
+
+  <!-- ===== HOME SCREEN ===== -->
+  <div id="home" class="screen">
+    <div class="home-top-bar">
+      <div class="player-info" onclick="showProfile()">
+        <span class="player-avatar" id="homeAvatar">😎</span>
+        <span class="player-name" id="homeName">Player</span>
+      </div>
+      <button class="logout-btn" onclick="logoutPlayer()">🚪 बाहर जाओ</button>
+    </div>
+    <div class="logo-container">
+      <div class="logo-icon">🧠</div>
+    </div>
+    <div>
+      <h1 class="app-title">दिमाग़ी दंगल</h1>
+      <p class="app-subtitle" id="welcomeMsg">क्विज़ खेलो, दिमाग़ लगाओ! 🎯</p>
+    </div>
+    <div class="home-stats">
+      <div class="stat-box">
+        <div class="stat-number" id="totalPlayed">0</div>
+        <div class="stat-label">खेले</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="bestScore">0</div>
+        <div class="stat-label">बेस्ट स्कोर</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="totalCoins">0</div>
+        <div class="stat-label">🪙 सिक्के</div>
+      </div>
+    </div>
+    <button class="btn-play" onclick="startGame()">🎮 खेलना शुरू करो!</button>
+    <button class="btn-secondary" onclick="showLeaderboard()">🏆 लीडरबोर्ड</button>
+  </div>
+
+  <!-- ===== PROFILE SCREEN ===== -->
+  <div id="profile" class="screen">
+    <div class="screen-header" style="margin-top:20px;">
+      <div style="font-size:64px;" id="profileAvatar">😎</div>
+      <h2 id="profileName">Player</h2>
+      <p style="color:var(--text-dim);font-size:13px;" id="profileJoined">शामिल हुए: आज</p>
+    </div>
+    <div class="home-stats" style="margin-top:20px;">
+      <div class="stat-box">
+        <div class="stat-number" id="profilePlayed">0</div>
+        <div class="stat-label">खेले</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="profileBest">0</div>
+        <div class="stat-label">बेस्ट स्कोर</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-number" id="profileCoins">0</div>
+        <div class="stat-label">🪙 सिक्के</div>
+      </div>
+    </div>
+    <div class="profile-actions">
+      <button class="btn-secondary" onclick="changeAvatar()">😎 अवतार बदलो</button>
+      <button class="btn-secondary" onclick="changeName()">✏️ नाम बदलो</button>
+      <button class="btn-secondary logout-full" onclick="logoutPlayer()">🚪 लॉग आउट</button>
+    </div>
+    <button class="back-btn" onclick="showScreen('home')" style="margin-top:20px;">⬅️ वापस जाओ</button>
+  </div>
+
+  <!-- ===== LEADERBOARD SCREEN ===== -->
+  <div id="leaderboard" class="screen">
+    <div class="screen-header">
+      <h2>🏆 लीडरबोर्ड</h2>
+      <p>टॉप प्लेयर्स</p>
+    </div>
+    <div class="leaderboard-list" id="leaderboardList"></div>
+    <button class="back-btn" onclick="showScreen('home')">⬅️ वापस जाओ</button>
+  </div>
+
+  <!-- ===== CATEGORIES SCREEN ===== -->
+  <div id="categories" class="screen">
+    <div class="screen-header">
+      <h2>📋 कैटेगरी चुनो</h2>
+      <p>कौन सा टॉपिक खेलना है?</p></div>
+    <div class="category-grid" id="categoryGrid"></div>
+    <button class="back-btn" onclick="showScreen('home')">⬅️ वापस जाओ</button>
+  </div>
+
+  <!-- ===== QUIZ SCREEN ===== -->
+  <div id="quiz" class="screen">
+    <div class="quiz-header">
+      <span class="quiz-category" id="quizCategory"></span>
+      <span class="quiz-score" id="quizScore">⭐ <span>0</span></span>
+    </div>
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <div class="timer-bar">
+      <div class="timer-fill" id="timerFill"></div>
+    </div>
+    <div class="question-counter" id="questionCounter"></div>
+    <div class="question-card">
+      <h3 id="questionText"></h3>
+    </div>
+    <div class="options-container" id="optionsContainer"></div>
+    <div class="lifeline-container">
+      <button class="lifeline-btn" id="lifelineFifty" onclick="useFiftyFifty()">
+        <span>✂️</span>
+        <small>50-50</small>
+      </button>
+      <button class="lifeline-btn" id="lifelineSkip" onclick="useSkip()">
+        <span>⏭️</span>
+        <small>स्किप</small>
+      </button>
+      <button class="lifeline-btn" id="lifelineTimer" onclick="useExtraTime()">
+        <span>⏱️</span>
+        <small>+10s</small>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== RESULT SCREEN ===== -->
+  <div id="result" class="screen">
+    <div class="result-icon" id="resultIcon">🏆</div>
+    <div>
+      <h2 class="result-title" id="resultTitle">शानदार!</h2>
+      <div class="result-score" id="resultScore">0 अंक</div>
+      <p class="result-detail" id="resultDetail"></p>
+    </div>
+    <div class="result-stats">
+      <div class="result-stat">
+        <div class="num green" id="statCorrect">0</div>
+        <div class="label">✅ सही</div>
+      </div>
+      <div class="result-stat">
+        <div class="num red" id="statWrong">0</div>
+        <div class="label">❌ ग़लत</div>
+      </div>
+      <div class="result-stat">
+        <div class="num yellow" id="statCoins">0</div>
+        <div class="label">🪙 सिक्के</div>
+      </div>
+    </div>
+    <div class="result-buttons">
+      <button class="btn-play" onclick="playAgain()" style="font-size:16px;padding:14px 40px;">🔄 फिर से खेलो</button>
+      <button class="btn-secondary" onclick="goHome()">🏠 होम पेज</button>
+    </div>
+  </div>
+
+<script>
+// ===== QUESTIONS =====
+const QUESTIONS={"सामान्य ज्ञान":[{q:"भारत की राजधानी क्या है?",options:["मुंबई","दिल्ली","कोलकाता","चेन्नई"],answer:1},{q:"भारत का सबसे बड़ा राज्य (क्षेत्रफल) कौन सा है?",options:["मध्य प्रदेश","महाराष्ट्र","राजस्थान","उत्तर प्रदेश"],answer:2},{q:"भारत का राष्ट्रीय पशु कौन सा है?",options:["शेर","हाथी","बाघ","मोर"],answer:2},{q:"गंगा नदी कहाँ से निकलती है?",options:["गोमुख","यमुनोत्री","केदारनाथ","बद्रीनाथ"],answer:0},{q:"भारत में कुल कितने राज्य हैं?",options:["28","29","30","27"],answer:0},{q:"ताजमहल किसने बनवाया था?",options:["अकबर","शाहजहाँ","जहाँगीर","औरंगज़ेब"],answer:1},{q:"भारत की सबसे लंबी नदी कौन सी है?",options:["यमुना","गोदावरी","गंगा","नर्मदा"],answer:2},{q:"भारत का राष्ट्रीय फूल कौन सा है?",options:["गुलाब","कमल","सूरजमुखी","गेंदा"],answer:1},{q:"संविधान के पिता किसे कहा जाता है?",options:["महात्मा गांधी","जवाहरलाल नेहरू","बी.आर. अंबेडकर","सरदार पटेल"],answer:2},{q:"भारत की सबसे ऊँची चोटी कौन सी है?",options:["नंदा देवी","कंचनजंगा","K2","एवरेस्ट"],answer:1}],"बॉलीवुड":[{q:"'शोले' फिल्म में 'जय' का किरदार किसने निभाया?",options:["धर्मेंद्र","अमिताभ बच्चन","संजीव कुमार","अमजद खान"],answer:1},{q:"'3 इडियट्स' फिल्म का डायरेक्टर कौन है?",options:["संजय लीला भंसाली","राजकुमार हिरानी","करण जौहर","आशुतोष गोवारिकर"],answer:1},{q:"शाहरुख खान की पहली फिल्म कौन सी थी?",options:["दिलवाले दुल्हनिया ले जायेंगे","दीवाना","बाज़ीगर","डर"],answer:1},{q:"'मुग़ल-ए-आज़म' में अनारकली का किरदार किसने निभाया?",options:["मधुबाला","मीना कुमारी","नूतन","वहीदा रहमान"],answer:0},{q:"'बाहुबली' फिल्म के डायरेक्टर कौन हैं?",options:["एस.एस. राजामौली","शंकर","मणिरत्नम","रोहित शेट्टी"],answer:0},{q:"सलमान खान को किस नाम से जाना जाता है?",options:["किंग खान","भाईजान","मिस्टर परफेक्शनिस्ट","खिलाड़ी"],answer:1},{q:"'दंगल' फिल्म किस खिलाड़ी की कहानी पर आधारित है?",options:["सुशील कुमार","महावीर सिंह फोगाट","साक्षी मलिक","योगेश्वर दत्त"],answer:1},{q:"आमिर खान को क्या कहा जाता है?",options:["किंग खान","भाईजान","मिस्टर परफेक्शनिस्ट","बादशाह"],answer:2},{q:"'गदर' फिल्म में हीरो कौन था?",options:["अक्षय कुमार","सनी देओल","अजय देवगन","बॉबी देओल"],answer:1},{q:"'पठान' फिल्म में विलन का किरदार किसने निभाया?",options:["सलमान खान","ऋतिक रोशन","जॉन अब्राहम","रणवीर सिंह"],answer:2}],"क्रिकेट":[{q:"क्रिकेट में एक ओवर में कितनी गेंदें होती हैं?",options:["4","5","6","8"],answer:2},{q:"सचिन तेंदुलकर ने कितने वनडे शतक बनाए?",options:["49","50","51","48"],answer:0},{q:"भारत ने पहला T20 वर्ल्ड कप कब जीता?",options:["2007","2009","2011","2013"],answer:0},{q:"IPL की शुरुआत किस साल हुई?",options:["2007","2008","2009","2010"],answer:1},{q:"'वॉल ऑफ क्रिकेट' किसे कहा जाता है?",options:["सचिन तेंदुलकर","राहुल द्रविड़","सौरव गांगुली","वीरेंद्र सहवाग"],answer:1},{q:"2011 क्रिकेट वर्ल्ड कप का फाइनल कहाँ खेला गया?",options:["दिल्ली","कोलकाता","मुंबई","चेन्नई"],answer:2},{q:"विराट कोहली किस IPL टीम के कप्तान रहे?",options:["मुंबई इंडियंस","चेन्नई सुपर किंग्स","रॉयल चैलेंजर्स बैंगलोर","दिल्ली कैपिटल्स"],answer:2},{q:"एम.एस. धोनी का निकनेम क्या है?",options:["कैप्टन कूल","हिटमैन","गब्बर","किंग"],answer:0},{q:"टेस्ट क्रिकेट में सबसे ज्यादा रन किसके नाम हैं?",options:["सचिन तेंदुलकर","रिकी पोंटिंग","जैक्स कैलिस","कुमार संगकारा"],answer:0},{q:"भारत ने 1983 वर्ल्ड कप किसकी कप्तानी में जीता?",options:["सुनील गावस्कर","कपिल देव","मोहिंदर अमरनाथ","दिलीप वेंगसरकर"],answer:1}],"विज्ञान":[{q:"पानी का रासायनिक सूत्र क्या है?",options:["H2O","CO2","NaCl","O2"],answer:0},{q:"प्रकाश की गति कितनी है?",options:["3 लाख km/s","2 लाख km/s","1 लाख km/s","4 लाख km/s"],answer:0},{q:"मानव शरीर में कुल कितनी हड्डियाँ होती हैं?",options:["206","208","204","210"],answer:0},{q:"सूर्य से पृथ्वी तक प्रकाश पहुँचने में कितना समय लगता है?",options:["4 मिनट","8 मिनट","12 मिनट","16 मिनट"],answer:1},{q:"DNA का पूरा नाम क्या है?",options:["डीऑक्सीराइबो न्यूक्लिक एसिड","डाइ न्यूक्लिक एसिड","डीऑक्सी नाइट्रो एसिड","डबल न्यूक्लिक एसिड"],answer:0},{q:"सबसे हल्की गैस कौन सी है?",options:["ऑक्सीजन","नाइट्रोजन","हाइड्रोजन","हीलियम"],answer:2},{q:"विटामिन C किस फल में सबसे ज्यादा होता है?",options:["सेब","आम","आँवला","केला"],answer:2},{q:"पृथ्वी अपनी धुरी पर कितने समय में एक चक्कर लगाती है?",options:["12 घंटे","24 घंटे","36 घंटे","48 घंटे"],answer:1},{q:"न्यूटन ने कौन सा नियम दिया?",options:["गुरुत्वाकर्षण","सापेक्षता","क्वांटम","विद्युत चुंबकत्व"],answer:0},{q:"लोहे का रासायनिक चिन्ह क्या है?",options:["Lo","Ir","Fe","Li"],answer:2}],"मज़ेदार सवाल":[{q:"ऐसा कौन सा कमरा है जिसमें कोई दरवाज़ा नहीं?",options:["बेडरूम","मशरूम","बाथरूम","क्लासरूम"],answer:1},{q:"वो क्या है जो बिना पैरों के चलता है?",options:["पानी","समय","हवा","ये सभी"],answer:3},{q:"दुनिया का सबसे बड़ा फूल कौन सा है?",options:["सूरजमुखी","कमल","रैफलेशिया","गुलाब"],answer:2},{q:"किस जानवर की आँखें उसके दिमाग से बड़ी होती हैं?",options:["शुतुरमुर्ग","हाथी","चूहा","मेंढक"],answer:0},{q:"एक साल में कितने सेकंड होते हैं?",options:["3,15,36,000","3,15,360","31,53,600","3,65,000"],answer:0},{q:"शहद कभी खराब क्यों नहीं होता?",options:["चीनी ज़्यादा है","पानी कम है","एंटीबैक्टीरियल है","ये सभी कारण"],answer:3},{q:"कौन सा ग्रह सबसे गर्म है?",options:["बुध","शुक्र","मंगल","बृहस्पति"],answer:1},{q:"ऑक्टोपस के कितने दिल होते हैं?",options:["1","2","3","4"],answer:2},{q:"कौन सा देश सबसे ज़्यादा द्वीपों वाला है?",options:["जापान","फिलीपींस","इंडोनेशिया","स्वीडन"],answer:3},{q:"इंसान के शरीर में सबसे मज़बूत मांसपेशी कौन सी है?",options:["बाइसेप्स","जीभ","जबड़ा","दिल"],answer:2}]};
+
+// ===== AVATARS =====
+const AVATARS=['😎','🦁','🐯','🦊','🐸','🤖','👻','🎯','🔥','💀','🦅','🐺','🎮','⚡','🌟','🏆'];
+
+// ===== GAME STATE =====
+const state={currentScreen:'login',player:loadPlayer(),category:null,questions:[],currentQ:0,score:0,correct:0,wrong:0,skipped:0,lifelines:{fifty:false,skip:false,timer:false},timerInterval:null,timeLeft:15,answered:false,selectedAvatar:'😎'};
+
+function loadPlayer(){const d=localStorage.getItem('dd_player');return d?JSON.parse(d):null}
+function savePlayer(){localStorage.setItem('dd_player',JSON.stringify(state.player))}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  renderAvatarGrid();
+  if(state.player){updateHomeScreen();showScreen('home')}else{showScreen('login')}
+  document.getElementById('playerNameInput').addEventListener('keydown',(e)=>{if(e.key==='Enter')loginPlayer()});
+});
+
+function renderAvatarGrid(){
+  const grid=document.getElementById('avatarGrid');grid.innerHTML='';
+  AVATARS.forEach(av=>{
+    const el=document.createElement('div');
+    el.className='avatar-option'+(av===state.selectedAvatar?' selected':'');
+    el.textContent=av;
+    el.onclick=()=>{state.selectedAvatar=av;document.querySelectorAll('.avatar-option').forEach(a=>a.classList.remove('selected'));el.classList.add('selected')};
+    grid.appendChild(el);
   });
 }
-
 function loginPlayer(){
   const input=document.getElementById('playerNameInput');const name=input.value.trim();
   if(!name){input.style.borderColor='var(--danger)';input.classList.add('shake');setTimeout(()=>{input.style.borderColor='var(--primary)';input.classList.remove('shake')},500);showToast('⚠️ पहले अपना नाम लिखो!');return}
